@@ -36,10 +36,11 @@
 \newcommand{\tfootnote}[1]{\@addto@ieeefrontfootnotes{#1}}
 
 % ---- Digital Object Identifier / review-history line printed under the title
+% Left empty for initial submission; IEEE Access populates these during production.
 \newcommand{\accessdoi}[1]{\gdef\@accessdoi{#1}}
 \newcommand{\accesshistory}[1]{\gdef\@accesshistory{#1}}
-\gdef\@accessdoi{10.1109/ACCESS.2026.0000000}
-\gdef\@accesshistory{Received 1 December 2026; accepted 2 December 2026. Date of publication TBD.}
+\gdef\@accessdoi{}
+\gdef\@accesshistory{}
 % Back-compat aliases matching the official template's macro names.
 \newcommand{\doi}[1]{\accessdoi{#1}}
 \newcommand{\history}[1]{\accesshistory{#1}}
@@ -48,8 +49,8 @@
 \renewcommand{\maketitle}{%
   \accessorigmaketitle
   {\raggedright\footnotesize
-  \par\noindent\@accesshistory\par
-  \noindent Digital Object Identifier \@accessdoi\par
+  \ifx\@accesshistory\@empty\else\par\noindent\@accesshistory\par\fi
+  \ifx\@accessdoi\@empty\else\noindent Digital Object Identifier \@accessdoi\par\fi
   \@ieeefrontfootnotes}%
   \normalsize
 }
