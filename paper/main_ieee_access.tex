@@ -1,0 +1,96 @@
+% Use Me Better -- IEEE Access submission-ready draft.
+% Builds locally with the public IEEEtran class (journal mode) via the thin
+% wrapper ieeeaccess_local.cls in this folder, so reviewers/collaborators can
+% compile an IEEE-Access-like PDF without the proprietary template files.
+%
+% Before final submission: download the official IEEE Access LaTeX template
+% from the journal's "Prepare Your Article" page and drop sections/*.tex,
+% references.bib, figures/ and generated/ into it (see README.md). The
+% front-matter macros below (\address, \authorrefmark, \corresp, \tfootnote,
+% IEEEaccesskeywords) match the official template's names, so only the
+% \documentclass line needs to change at that point.
+\documentclass{ieeeaccess_local}
+
+\usepackage[T1]{fontenc}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algorithm}
+
+% ---------------------------------------------------------------- result macros
+% Defaults show [TBD]; `make report` overwrites generated/results_macros.tex
+% with numbers from the real analyzed sample.
+\newcommand{\NConv}{[TBD]}
+\newcommand{\NUsers}{[TBD]}
+\newcommand{\TotalTokens}{[TBD]}
+\newcommand{\AnyPatternShare}{[TBD]}
+\newcommand{\TokenWasteShare}{[TBD]}
+\newcommand{\MeanIndex}{[TBD]}
+\newcommand{\MedianIndex}{[TBD]}
+\newcommand{\TotalWasteUSD}{[TBD]}
+\newcommand{\TopPattern}{[TBD]}
+\newcommand{\Tokenizer}{[TBD]}
+\newcommand{\AnyPatternCI}{[TBD]}
+\newcommand{\WasteShareCI}{[TBD]}
+\newcommand{\MeanIndexCI}{[TBD]}
+\newcommand{\UserMeanIndex}{[TBD]}
+\newcommand{\UserAnyShare}{[TBD]}
+\newcommand{\ProcessPersistentN}{[TBD]}
+\newcommand{\ProcessPersistentPct}{[TBD]}
+\newcommand{\ProcessSpecN}{[TBD]}
+\newcommand{\ProcessSpecPct}{[TBD]}
+\IfFileExists{generated/results_macros.tex}{\input{generated/results_macros.tex}}{}
+\newcommand{\inputorplaceholder}[1]{\IfFileExists{#1}{\input{#1}}{\fbox{\parbox{0.9\columnwidth}{\centering\small Run \texttt{make report} to generate \texttt{\detokenize{#1}}.}}}}
+\newcommand{\figorplaceholder}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{0.9\columnwidth}{\centering\small Run \texttt{make report} to generate \texttt{\detokenize{#1}}.}}}}
+
+\accesshistory{Received 1 December 2026; revised TBD; accepted TBD. Date of publication TBD; date of current version 2 December 2026.}
+\accessdoi{10.1109/ACCESS.2026.0000000}
+
+\begin{document}
+
+\title{Use Me Better: Behavioral Analytics and Adaptive Optimization for Performance, Reliability, and Cost Efficiency in AI Assistant Usage}
+
+\author{\uppercase{Manivannan Mari}\authorrefmark{1}}
+\address[1]{Independent Researcher, New York, NY 10001 USA (e-mail: manivannan.mari@hotmail.com)}
+\corresp{Corresponding author: Manivannan Mari (e-mail: manivannan.mari@hotmail.com).}
+\tfootnote{This work was not funded by any sponsor or grant. An earlier version of this manuscript circulates as a preprint.}
+
+\markboth{Mari: Use Me Better}{Mari: Use Me Better}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract_body}
+\end{abstract}
+
+\begin{IEEEaccesskeywords}
+AI assistants, behavioral analytics, adaptive optimization, human--AI interaction, performance, reliability, cost efficiency, large language models.
+\end{IEEEaccesskeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_patterns}
+\input{sections/04_framework}
+\input{sections/05_method}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_threats}
+\input{sections/09_conclusion}
+
+\section*{Data and Code Availability}
+All code, configuration, labeling templates, and analysis scripts are available at \url{https://github.com/InnovAI-me/use-me-better}. The study uses only public datasets released under their own licenses; no proprietary or employer data was used.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\begin{IEEEbiographynophoto}{Manivannan Mari}
+(Member, IEEE) is an independent researcher based in New York, NY, USA. His research interests include human--AI interaction, behavioral analytics, and reliable, cost-efficient deployment of generative AI assistants.
+\end{IEEEbiographynophoto}
+
+\end{document}

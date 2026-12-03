@@ -1,0 +1,11 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for AI Product Design}
+Assistants already see every pattern in our catalog; they simply do not act on it. A usage-aware assistant can turn that visibility into guidance at the moment it is useful, such as suggesting a file upload when a user pastes the same document a third time. Because each recommendation is tied to an observed behavior, it can be explained in one sentence, which supports user trust~\cite{amershi2019guidelines}.
+
+\subsection{Implications for Enterprise Cost Governance}
+Organizations usually manage AI spending through budgets, quotas, and model routing~\cite{chen2023frugalgpt,ong2024routellm}. The Inefficiency Index adds a behavioral view: it shows where spending comes from avoidable usage, which teams or task domains would gain most from training, and how waste changes after an intervention. This turns cost governance from restriction into enablement.
+
+\subsection{Responsible Nudging}
+Guidance that changes behavior must respect user autonomy~\cite{thaler2008nudge}. Use Me Better issues at most one optional recommendation per session, never blocks a request, and explains why the tip appears. Recommendations aim to save the user's time and improve answers, not to reduce use of the assistant. Providers deploying the framework should disclose that usage patterns inform the tips and let users turn them off.

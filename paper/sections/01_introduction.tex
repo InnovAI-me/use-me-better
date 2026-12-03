@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:intro}
+
+Generative AI assistants have moved from novelty to daily tool. People use them to draft emails, summarize documents, analyze data, learn new topics, and write code. Public logs of real conversations show how wide this use has become~\cite{zhao2024wildchat,zheng2024lmsys}. Yet the way people use these assistants often lags behind what the assistants can do. Users paste the same background into every turn, loop through repeated corrections, add requirements one message at a time, and start from scratch on tasks they repeat every week. Many never use features that would remove this work, such as file analysis, saved instructions, or code execution.
+
+We call this gap the \emph{practice lag}. It has three costs. It hurts \emph{performance}, because tasks take more turns and more time. It hurts \emph{reliability}, because vague or piecemeal requests produce wrong first answers and correction loops. And it raises \emph{cost}, because every redundant turn consumes tokens that someone pays for. For an individual this is friction; for an organization running thousands of seats or agentic workloads it is a budget line.
+
+Current assistants do little to close this gap. They answer \emph{what} is asked, not \emph{how} it is asked. Prompt-engineering guides exist~\cite{white2023promptpattern}, but they require users to seek them out, and studies show that non-experts struggle to apply them~\cite{zamfirescu2023johnny}. Cost-optimization research, in turn, works on the system side, for example by routing queries to cheaper models or compressing prompts~\cite{chen2023frugalgpt,ong2024routellm,jiang2023llmlingua}, and leaves user behavior unchanged.
+
+This paper asks a different question: \emph{can an AI assistant observe how it is being used and guide the user toward a better way?} We present \textbf{Use Me Better}, a framework that combines behavioral analytics over interaction logs, a catalog of inefficiency patterns with detection rules, and an adaptive optimization engine that issues one targeted recommendation per session.
+
+We address four research questions:
+\begin{itemize}
+\item \textbf{RQ1:} Which inefficient usage patterns occur in real-world AI assistant use, and how often, by task domain?
+\item \textbf{RQ2:} How accurately can these patterns be detected from interaction logs?
+\item \textbf{RQ3:} How much do adaptive recommendations improve performance, reliability, and cost?
+\item \textbf{RQ4:} Do users accept and benefit from the recommendations in practice?
+\end{itemize}
+
+This paper answers RQ1 with a pilot empirical measurement on WildChat-1M~\cite{zhao2024wildchat}---including user-cluster bootstrap uncertainty estimates and user-level sensitivity checks---and specifies the evaluation protocol for RQ2--RQ4. Our contributions are:
+\begin{enumerate}
+\item A domain-agnostic catalog of twelve inefficiency patterns, each tied to the metric it harms and to a concrete recommendation (Section~\ref{sec:patterns}).
+\item The Inefficiency Index, a session-level measure of the share of tokens attributable to detected inefficiency.
+\item The Use Me Better framework, which turns interaction logs into one targeted recommendation per session and learns from user acceptance (Section~\ref{sec:framework}).
+\item A pilot measurement of pattern prevalence and estimated waste across eight task domains, with an open-source pipeline for replication (Section~\ref{sec:results}).
+\end{enumerate}

@@ -1,0 +1,53 @@
+\section{Pilot Results}
+\label{sec:results}
+
+% Every number in this section comes from generated/*.tex, produced by
+% `make all` on a real, user-complete WildChat-1M sample (1,775 conversations,
+% 496 users, streamed December 2026; see Section~\ref{sec:method}).
+
+\subsection{RQ1: Prevalence of Inefficiency Patterns}
+The pilot sample contains \NConv{} conversations from \NUsers{} users, totaling \TotalTokens{} tokens. Of these conversations, \AnyPatternShare{} (95\% user-cluster bootstrap CI: \AnyPatternCI{}) show at least one inefficiency pattern. Detected patterns account for an estimated \TokenWasteShare{} of all tokens (95\% CI: \WasteShareCI{}), or \TotalWasteUSD{} at verified list prices. The conversation-weighted mean Inefficiency Index is \MeanIndex{} (95\% CI: \MeanIndexCI{}; median \MedianIndex{}), reflecting a heavy-tailed distribution in which most conversations show no quantified waste while repeated single-turn sessions cluster near $I_s = 1.0$ (Fig.~\ref{fig:index}). Because user-complete sampling includes power users with many sessions, we also compute a user-level sensitivity check: \UserAnyShare{} of distinct users exhibit at least one pattern, and the user-macro-averaged Inefficiency Index is \UserMeanIndex{}.
+
+The most frequent recommendation addresses \TopPattern{}: cross-session repetition (P6, 28.2\%) dominates both prevalence and quantified token waste (971.1k tokens), followed in waste by P4 (pasting everything for a narrow question, 688.1k tokens) and P1 (re-pasting context, 114.1k tokens; Fig.~\ref{fig:waste}). Following diagnostic spot-checking of initial rule hits---which revealed prose-comma and tab-indented assembly false positives in P9 and assembly-code misclassifications into \emph{creative}---we refined the tabular detector to exclude multi-clause prose and code blocks and expanded coding keywords; P9 now triggers primarily in \emph{data analysis} (18\%) and \emph{coding} (8\%) rather than prose domains. Patterns P8 and P10 registered 0.0\% prevalence in this sample, indicating that their strict lexical/shingle rules are conservative and may under-detect implicit regeneration or unverified factual checks until tuned on human labels. Table~\ref{tab:domains} shows that \emph{creative} (0.585) and \emph{data analysis} (0.283) conversations exhibit the highest mean Inefficiency Index, followed by \emph{communication} (0.252), while \emph{communication} (89.4\%) and \emph{creative} (88.2\%) show the largest token waste shares.
+
+Table~\ref{tab:prevalence} reports the share of conversations showing each pattern and its estimated token waste. Fig.~\ref{fig:heatmap} breaks prevalence down by domain, and Table~\ref{tab:domains} summarizes each domain.
+
+\begin{table}[t]
+\centering
+\caption{Pattern prevalence and estimated token waste (pilot).}
+\label{tab:prevalence}
+\scriptsize
+\inputorplaceholder{generated/table_prevalence.tex}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\figorplaceholder{figures/fig_prevalence_heatmap.pdf}{0.85\textwidth}
+\caption{Share of conversations in each domain that show each pattern (pilot).}
+\label{fig:heatmap}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Conversations, mean Inefficiency Index and waste share by domain (pilot).}
+\label{tab:domains}
+\small
+\inputorplaceholder{generated/table_domains.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\figorplaceholder{figures/fig_waste_by_pattern.pdf}{\columnwidth}
+\caption{Estimated wasted tokens by pattern (quantified patterns only).}
+\label{fig:waste}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\figorplaceholder{figures/fig_index_distribution.pdf}{\columnwidth}
+\caption{Distribution of the Inefficiency Index among conversations with quantified waste.}
+\label{fig:index}
+\end{figure}
+
+\subsection{RQ2--RQ4: Planned Evaluation}
+Detection accuracy (RQ2), replayed optimization gains (RQ3), and the user study (RQ4) follow the protocol in Section~\ref{sec:method} and will be reported in the full version of this paper. The pilot estimates above rely on unvalidated detection rules and should be read as indicative of scale, not as final measurements.

@@ -1,0 +1,35 @@
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Studies of Real-World LLM Usage}
+Large public corpora of user--chatbot conversations have made real usage observable. WildChat collects about one million ChatGPT conversations with timestamps and hashed IP addresses, which enables user-level behavioral analysis~\cite{zhao2024wildchat}. LMSYS-Chat-1M gathers one million conversations with 25 models~\cite{zheng2024lmsys}. In software engineering, DevGPT links shared developer--ChatGPT conversations to commits, issues, and pull requests~\cite{xiao2024devgpt}, and DevChat characterizes developers' purposes for using ChatGPT on GitHub~\cite{li2025devchat}. These studies \emph{describe} usage. None of them detects inefficient usage, quantifies its cost, or feeds it back to the user.
+
+\subsection{Prompt Engineering}
+Prompt pattern catalogs document reusable ways of phrasing requests~\cite{white2023promptpattern}. They are written for users who already look for guidance. Zamfirescu-Pereira et al. show that non-experts struggle to design effective prompts and tend to over-generalize from single failures~\cite{zamfirescu2023johnny}, while Subramonyam et al. characterize this gap as a cognitive ``gulf of envisioning'' between user intent and prompt specification~\cite{subramonyam2024bridging}. Recent multi-turn evaluations further show that LLMs degrade markedly when users reveal requirements incrementally across underspecified turns~\cite{laban2025lost}. Our work differs in direction: instead of a static catalog of \emph{good} patterns, we detect \emph{inefficient} patterns in observed behavior and recommend a fix at the moment it matters.
+
+\subsection{LLM Cost and Inference Optimization}
+System-side methods reduce cost without changing user behavior. FrugalGPT cascades queries across models of increasing cost~\cite{chen2023frugalgpt}; RouteLLM learns to route queries between strong and weak models~\cite{ong2024routellm}; LLMLingua compresses prompts before inference~\cite{jiang2023llmlingua}. These methods are complementary to ours: pattern P7 (premium model for a simple task) overlaps with routing, but most patterns in our catalog, such as correction loops and piecemeal building, arise from how users work and cannot be removed by the serving system alone.
+
+\subsection{Adaptive Guidance in Human--AI Interaction}
+Guidelines for human--AI interaction recommend that systems make clear what they can do, support efficient correction, and learn from user behavior over time~\cite{amershi2019guidelines}. Behavioral science shows that small, well-timed prompts can change choices without restricting them~\cite{thaler2008nudge}. Use Me Better applies these ideas to the assistant itself: it surfaces a single, optional recommendation tied to observed behavior.
+
+\subsection{Research Gap}
+To our knowledge, no prior work (i) defines a cross-domain catalog of inefficient AI-assistant usage, (ii) detects it automatically from interaction logs, (iii) quantifies its performance, reliability, and cost impact, and (iv) closes the loop with adaptive in-product recommendations. Table~\ref{tab:related} summarizes the comparison.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with related work.}
+\label{tab:related}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Work & Usage logs & Detects waste & Cost & Guides user \\
+\midrule
+WildChat / LMSYS~\cite{zhao2024wildchat,zheng2024lmsys} & \checkmark & & & \\
+DevGPT / DevChat~\cite{xiao2024devgpt,li2025devchat} & \checkmark & & & \\
+Prompt patterns~\cite{white2023promptpattern} & & & & \checkmark \\
+FrugalGPT, RouteLLM~\cite{chen2023frugalgpt,ong2024routellm} & & & \checkmark & \\
+\textbf{Use Me Better} & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}}
+\end{table}

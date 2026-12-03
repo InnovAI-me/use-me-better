@@ -1,0 +1,27 @@
+# data and results (never commit conversation text)
+data/*
+!data/README.md
+results/
+results_demo/
+labels/*
+!labels/.gitkeep
+
+# generated paper artifacts
+paper/generated/
+paper/figures/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.pdf
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.idea/
+.DS_Store

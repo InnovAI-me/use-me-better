@@ -1,0 +1,23 @@
+\section{Datasets and Experimental Setup}
+\label{sec:method}
+
+\subsection{Datasets}
+The pilot uses WildChat-1M~\cite{zhao2024wildchat}, which records real ChatGPT conversations with timestamps, model names, and hashed IP addresses. We draw a \emph{user-complete} sample: we keep every conversation of a pseudo-random subset of users (users whose hashed key falls in one bucket of a hash modulus), which preserves cross-session behavior that a random sample of conversations would break. We keep English conversations, drop conversations flagged as toxic, and cap the sample at 5{,}000 conversations. The full study adds LMSYS-Chat-1M~\cite{zheng2024lmsys}, to test generalization across 25 models, and DevGPT~\cite{xiao2024devgpt}, whose links to commits provide an outcome measure for coding tasks.
+
+\subsection{Domain Classification}
+Domains are assigned by a transparent keyword classifier over user turns, with the first request weighted double. We validate it against a hand-labeled sample and report its accuracy; if accuracy is insufficient, the full study replaces it with an LLM classifier validated the same way.
+
+\subsection{Token and Cost Model}
+Tokens are counted with the \Tokenizer{} tokenizer. Costs use published OpenAI API list prices verified on 2026-12-03: \$10.00/\$30.00 per million input/output tokens for premium models (\texttt{gpt-4-1106-preview} and \texttt{gpt-4-0125-preview}, which also serves as a conservative lower bound for earlier \texttt{gpt-4-0314} snapshots) and \$0.50/\$1.50 per million tokens for standard models (\texttt{gpt-3.5-turbo-0125}, likewise a lower bound for earlier \texttt{gpt-3.5-turbo} snapshots). Each turn's own tokens are counted (user turns as input, assistant turns as output); context resent by chat products is excluded, so reported costs and waste are lower bounds.
+
+\subsection{Ground Truth and Agreement (RQ2)}
+Two annotators independently label a stratified sample of 300--500 conversations for the presence of each pattern, following a written guide. We report Cohen's kappa~\cite{cohen1960kappa} per pattern, resolve disagreements by discussion, and compute per-pattern precision, recall, and F1 of the detectors against the agreed labels.
+
+\subsection{Replay Experiment (RQ3)}
+For about 200 flagged sessions, we rewrite the interaction following the recommendation (for example, one structured brief instead of piecemeal requests) and run both the original and the rewritten version on the same model. We measure iterations to completion (performance), first-attempt task success judged by an LLM rubric with a human spot-check of 10\% (reliability), and tokens and cost (cost).
+
+\subsection{User Study (RQ4)}
+We plan a between-subjects study with 20--30 participants from varied roles who complete the same set of tasks with or without recommendations. We measure task time, iterations, first-attempt success, tokens, recommendation acceptance, and perceived usefulness on a five-point scale. All participants give informed consent; no personal data is retained.
+
+\subsection{Statistical Analysis}
+Because multiple conversations belong to the same user, pilot corpus estimates are accompanied by 95\% user-cluster bootstrap confidence intervals (1{,}000 resamples over users with replacement) and user-macro-averaged sensitivity checks. Planned paired comparisons in RQ3--RQ4 use the Wilcoxon signed-rank test with effect size $r$, alongside domain-level breakdowns.

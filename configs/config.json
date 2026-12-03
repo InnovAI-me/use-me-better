@@ -1,0 +1,31 @@
+{
+  "_comment": "Thresholds are starting values from the pattern catalog; tune them on the labeled set (docs/labeling_guide.md).",
+  "sampling": {
+    "dataset": "allenai/WildChat-1M",
+    "user_hash_modulus": 200,
+    "max_conversations": 5000,
+    "seed": 42,
+    "drop_toxic": true,
+    "languages": ["English"]
+  },
+  "patterns": {
+    "P1_repasted_context": {"min_block_tokens": 200, "min_overlap": 0.8, "shingle_size": 8},
+    "P2_correction_loop": {"min_consecutive_turns": 3},
+    "P3_vague_first_request": {"max_first_prompt_tokens": 15, "correction_window_turns": 2},
+    "P4_paste_everything": {"min_paste_tokens": 2000, "max_used_fraction": 0.10},
+    "P5_piecemeal_building": {"min_user_turns": 6, "min_requirement_turns": 3},
+    "P6_cross_session_repeat": {"min_similarity": 0.85, "max_days_apart": 7},
+    "P7_premium_model_simple_task": {"max_user_tokens": 50, "max_user_turns": 1},
+    "P8_full_regeneration": {"min_unchanged_fraction": 0.9, "shingle_size": 8},
+    "P9_unused_builtin_feature": {"min_table_lines": 10},
+    "P10_facts_without_sources": {},
+    "P11_calculation_in_chat": {"min_numbers": 5},
+    "P12_unstructured_learning": {"min_explain_turns": 4}
+  },
+  "pricing_usd_per_million_tokens": {
+    "_comment": "OpenAI published API list prices (gpt-4-0125-preview / gpt-4-1106-preview and gpt-3.5-turbo-0125); conservative lower bound for earlier snapshots.",
+    "_checked_on": "2026-12-03",
+    "premium": {"match": "gpt-4", "input": 10.0, "output": 30.0},
+    "standard": {"match": "gpt-3.5", "input": 0.5, "output": 1.5}
+  }
+}

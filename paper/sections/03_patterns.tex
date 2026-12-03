@@ -1,0 +1,40 @@
+\section{Inefficiency Pattern Catalog}
+\label{sec:patterns}
+
+\subsection{Deriving the Patterns}
+We derived the catalog by open coding of sample conversations across domains, grouping recurring behaviors that (a) cost extra turns, tokens, or failed attempts and (b) have a known better practice. Each pattern is defined independently of domain, so the same rule applies to an email, an analysis, or a program. Table~\ref{tab:catalog} lists the twelve patterns, their detection rules, and the dimension each one harms.
+
+\begin{table*}[t]
+\centering
+\caption{Inefficiency pattern catalog. Thresholds are starting values, tuned on labeled data (Section~\ref{sec:method}).}
+\label{tab:catalog}
+\small
+\begin{tabularx}{\textwidth}{ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+ID & Pattern & Detection rule & Recommendation & Harms \\
+\midrule
+P1 & Re-pasting context & Same block of $\geq$200 tokens in $\geq$2 user turns, overlap $\geq$0.8 & Attach once as a file or project context & Cost \\
+P2 & Correction loop & $\geq$3 consecutive user turns with error or ``still wrong'' phrases & Give full error, environment and steps in one message & Reliability, perf. \\
+P3 & Vague first request & First prompt $<$15 tokens, correction within 2 turns & Brief: goal, audience, constraints, format & Reliability \\
+P4 & Pasting everything & $\geq$2{,}000 pasted tokens, reply uses $<$10\% of them & Send only the relevant section & Cost \\
+P5 & Piecemeal building & $\geq$6 user turns, $\geq$3 add new requirements & Write the full brief first & Perf., cost \\
+P6 & Repeating across sessions & Same user, first-request similarity $\geq$0.85 within 7 days & Template, saved instructions or project & Perf., cost \\
+P7 & Premium model, simple task & Short single-turn simple task on a premium model & Use a smaller model & Cost \\
+P8 & Full regeneration & ``Send it all again'' with $\geq$90\% of output unchanged & Ask for the changed part only & Cost, perf. \\
+P9 & Ignoring built-in features & Pasted tables or web pages instead of upload or search & Use file upload, search, tools & Perf., reliability \\
+P10 & Facts without sources & Factual question, no source request, later re-check & Ask for sources up front & Reliability \\
+P11 & Calculations in chat & Arithmetic on $\geq$5 numbers answered without code & Ask the assistant to run code & Reliability \\
+P12 & Unstructured learning & $\geq$4 disconnected ``explain X'' requests & Ask for a study plan or quiz & Performance \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Waste Estimation}
+For each detected pattern we estimate the tokens a better practice would have avoided. P1 counts the repeated share of the re-pasted block; P2 counts the turns after the first in a correction loop; P3 counts the off-target reply and the correction; P4 counts the share of pasted tokens the reply did not use; P5 counts all replies but the last (an upper bound); P6 counts the first exchange of the repeated session; P7 converts the price difference between premium and standard models into cost-equivalent tokens; P8 counts the unchanged share of the regenerated output; and P10 counts the re-check exchange. P9, P11 and P12 harm reliability or speed rather than token count, so they contribute to prevalence but not to token waste. Because chat products resend earlier context on each turn, counting each turn's own tokens gives a conservative lower bound.
+
+\subsection{Inefficiency Index}
+For a session $s$ with total tokens $T_s$ and detected hits $H_s$, each with estimated waste $w_h$, the Inefficiency Index is
+\begin{equation}
+I_s = \min\!\left(1,\ \frac{\sum_{h \in H_s} w_h}{T_s}\right), \qquad I_s \in [0, 1].
+\end{equation}
+$I_s = 0$ means no quantified inefficiency was found; values near 1 mean most of the session's tokens could have been avoided. The index ranks sessions for intervention and allows comparison across domains.

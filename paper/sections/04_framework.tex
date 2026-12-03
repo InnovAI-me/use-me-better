@@ -1,0 +1,99 @@
+\section{The Use Me Better Framework}
+\label{sec:framework}
+
+Fig.~\ref{fig:arch} shows the framework. Five layers turn raw interaction logs into one recommendation per session, and user outcomes feed back to tune both the recommendations and the detection thresholds.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  layer/.style={draw, rounded corners=3pt, minimum width=0.74\columnwidth, minimum height=0.85cm, align=center, font=\footnotesize},
+  key/.style={layer, draw=blue!70!black, fill=blue!8, line width=0.9pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+  node distance=0.32cm]
+\node[layer] (data) {\textbf{Data sources}\\WildChat-1M $\cdot$ LMSYS-Chat-1M $\cdot$ DevGPT $\cdot$ live sessions};
+\node[layer, below=of data] (ing) {\textbf{Ingestion and sessionization}\\sessions, users, task domain (8 domains)};
+\node[layer, below=of ing] (beh) {\textbf{Behavioral analytics}\\turn-, session- and user-level features};
+\node[layer, below=of beh] (det) {\textbf{Pattern detection}\\rules P1--P12 and Inefficiency Index};
+\node[key, below=of det] (opt) {\textbf{Adaptive optimization}\\one highest-waste tip per session};
+\node[layer, below=of opt] (out) {\textbf{User outcomes}\\performance $\cdot$ reliability $\cdot$ cost};
+\foreach \a/\b in {data/ing, ing/beh, beh/det, det/opt, opt/out} \draw[arr] (\a) -- (\b);
+\draw[arr] (out.east) -- ++(0.35,0) |- node[pos=0.25, right, font=\scriptsize, align=left]{feedback:\\acceptance,\\outcomes} (det.east);
+\draw[arr] ([xshift=0.35cm]out.east |- opt.east) -- (opt.east);
+\end{tikzpicture}
+\caption{Use Me Better architecture. The adaptive optimization layer (highlighted) is the new component; the layers above make it measurable.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Ingestion and Sessionization}
+Conversations are normalized to an ordered list of user and assistant turns with model name, timestamp, and a pseudonymous user key. Grouping by user key exposes behavior that spans sessions, such as repeated work (P6). Each conversation is assigned one of eight task domains: coding, data analysis, writing and editing, communication, research and learning, business, creative, and translation.
+
+\subsection{Behavioral Analytics}
+For each turn the framework records token counts and lexical signals (error messages, correction phrases, requirement additions, regeneration requests, calculation requests). At the session level it records turn counts, repeated content (word-shingle containment), and the reuse of earlier assistant output. At the user level it records similarity between the opening requests of different sessions.
+
+\subsection{Pattern Detection}
+Each pattern in Table~\ref{tab:catalog} is implemented as a transparent rule over these features. Rules were chosen over a learned classifier for the pilot because they are auditable, need no training data, and make each recommendation explainable to the user (``you pasted the same 1{,}200-token document three times''). The detection layer outputs the hits, their estimated waste, and the Inefficiency Index.
+
+\subsection{Adaptive Optimization}
+The optimization engine selects \emph{one} recommendation per session: the pattern with the largest quantified waste, or, if none is quantified, the first reliability or speed pattern detected. Limiting guidance to a single tip avoids the nagging effect of multiple simultaneous suggestions. In deployment, each recommendation is logged with the user's response (accepted, dismissed, ignored) and the outcome of the next comparable task. These signals adjust which patterns are surfaced for each user and recalibrate thresholds, so the engine learns which advice a user finds useful.
+
+\subsection{From a Behavior Tip to a Named Process}
+\label{sec:processreco}
+Each pattern already carries a one-line behavioral tip (e.g., P4: ``send only the section your question is about''). For a subset of patterns whose root cause is a known, named engineering practice rather than a single-sentence habit change, the framework additionally attaches a \emph{process recommendation}: the practice's name, a short rationale tying it to the detected pattern, and one or more actively maintained open-source implementations. Two practices are curated this way. For P3 (vague first request) and P5 (piecemeal building with no upfront brief), the recommended practice is \emph{spec-driven development}: capture the goal, constraints, and acceptance criteria once, then have the assistant plan and implement in one pass rather than patch the brief turn by turn; verified implementations include \texttt{github/spec-kit} (153{,}657 stars), \texttt{Fission-AI/OpenSpec} (76{,}353 stars), and \texttt{bmad-code-org/BMAD-METHOD} (56{,}125 stars), all live-checked via the GitHub API on 2026-12-03. For P1 (re-pasting context) and P6 (repeating work across sessions), the recommended practice is \emph{persistent context/session memory}, implemented by \texttt{thedotmack/claude-mem} (121{,}529 stars, same verification date). On the pilot sample, \ProcessPersistentN{} of \NConv{} conversations (\ProcessPersistentPct{}) received the persistent-context recommendation and \ProcessSpecN{} (\ProcessSpecPct{}) received the spec-driven-development recommendation, reflecting the pilot's user-complete sampling bias toward P1/P6 noted in Section~\ref{sec:results}. This catalog is intentionally small, hand-curated, and version-controlled (unlike the live Ecosystem Trend Watch snapshot of Section~\ref{sec:trendwatch}), because deciding that a pattern is best addressed by a named methodology, rather than a one-line habit change, is an editorial judgment that a topic search cannot make on its own; star counts and repository liveness are nonetheless re-verified against the live API rather than asserted from memory.
+
+\subsection{Ecosystem Trend Watch: Keeping Pace with a Fast-Moving Tool Landscape}
+\label{sec:trendwatch}
+Patterns P1--P12 are intentionally reproducible rules: given the same conversations, the detectors and the Inefficiency Index always return the same result, which is what makes the pilot's numbers auditable. That reproducibility requirement is in direct tension with a second, practical need: the assistant, library, or workflow that best addresses a detected inefficiency changes on a timescale of weeks, not years. In December 2026, community trackers of open-source AI tooling showed, for example, several agent frameworks and coding assistants gaining in the thousands of GitHub stars within a single 30-day window, and leaderboards of ``top'' agent frameworks and coding assistants reordering within days as new entrants launched. Folding a point-in-time ranking of ``the best tool right now'' into the P1--P12 catalog would make the catalog non-reproducible the moment the ranking changed, so we keep tool recommendations as a separate, explicitly time-stamped advisory layer rather than a thirteenth pattern.
+
+Concretely, the framework maps each of the eight task domains (Section~\ref{sec:framework}) to a GitHub topic query (e.g., \texttt{coding} to \texttt{topic:ai-coding-assistant}). A refresh step queries the GitHub Search API for repositories matching that topic with at least a minimum star count and a push date within a recency window (default 180 days), which filters out abandoned but historically popular repositories. The result is a dated \emph{snapshot}: a JSON object recording the generation timestamp and, per domain, the top starred and still-maintained repositories. When the adaptive optimization layer emits a recommendation for a session, it may be paired with the single top-ranked tool from the current snapshot for that session's task domain, labeled with the snapshot's generation date so the suggestion is never presented as evergreen. A pilot refresh run on 2026-12-03 returned non-empty, actively maintained results for all eight domains plus the catch-all ``other'' bucket, confirming the query mapping is viable; because the underlying rankings are live, no specific repository names or star counts from that run are reported as permanent results here, only the design and its validation.
+
+This separation means the two layers can evolve independently: P1--P12 can be revalidated against held-out data without ever needing a network call, while the trend-watch snapshot can be refreshed as often as desired (even daily) without touching the pattern catalog, the Inefficiency Index, or any number reported in Section~\ref{sec:results}.
+
+\subsection{Algorithms}
+\label{sec:algorithms}
+Algorithm~\ref{alg:detect} formalizes session-level detection and scoring: it runs detectors $P1$--$P5$ and $P7$--$P12$ on a single conversation, aggregates the quantified waste, and computes the Inefficiency Index of Eq.~(1). Algorithm~\ref{alg:recommend} formalizes the two corpus-aware steps: cross-session repeat detection ($P6$), which needs every conversation by the same user, and the single-recommendation selection rule used by the adaptive optimization layer.
+
+\begin{algorithm}[t]
+\caption{Session-Level Pattern Detection and Index}
+\label{alg:detect}
+\begin{algorithmic}[1]
+\Require conversation $c$ (ordered turns), config $\Theta$, pricing table $\Pi$
+\Ensure hit set $H_c$, waste tokens $W_c$, index $I_c$
+\State $c.\mathit{tok} \gets$ token count of every turn in $c$ \Comment{cached once}
+\State $H_c \gets \emptyset$
+\For{each detector $P_k \in \{P1,\dots,P5,P7,\dots,P12\}$}
+    \State $H_c \gets H_c \cup P_k(c, \Theta_k)$ \Comment{rule-based match over turns}
+\EndFor
+\State $W_c \gets \sum_{h \in H_c,\ h.\mathit{quantified}} h.\mathit{waste\_tokens}$
+\State $T_c \gets \sum_i c.\mathit{tok}[i]$
+\State $I_c \gets \min\!\big(1,\ W_c / T_c\big)$ \Comment{Eq.~(1), with $I_c=0$ if $T_c=0$}
+\State \Return $H_c, W_c, I_c$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Cross-Session Repeats and Recommendation Selection}
+\label{alg:recommend}
+\begin{algorithmic}[1]
+\Require all conversations $\mathcal{C}$ of one user, hit sets $H_c$ from Alg.~\ref{alg:detect}, window $\delta$ days, similarity floor $\tau$
+\Ensure updated hit sets $H_c$, one recommendation $r_c$ per conversation
+\State sort $\mathcal{C}$ by timestamp
+\State $V \gets \textsc{TfidfVectorize}(\{\text{first user turn of } c : c \in \mathcal{C}\})$
+\For{$b \gets 2$ \textbf{to} $|\mathcal{C}|$}
+    \For{$a \gets 1$ \textbf{to} $b-1$}
+        \If{$|t_b - t_a| \le \delta$ \textbf{and} $\cos(V_a, V_b) \ge \tau$}
+            \State $H_{c_b} \gets H_{c_b} \cup \{P6\text{-hit on } c_b\text{'s first turn}\}$
+            \State \textbf{break} \Comment{one P6 hit per conversation}
+        \EndIf
+    \EndFor
+\EndFor
+\For{each conversation $c \in \mathcal{C}$}
+    \State $Q \gets \{h \in H_c : h.\mathit{quantified} \text{ and } h.\mathit{waste\_tokens} > 0\}$
+    \State pool $\gets Q$ if $Q \neq \emptyset$ else $H_c$
+    \State $r_c \gets \arg\max_{h \in \mathit{pool}} h.\mathit{waste\_tokens}$ \Comment{single highest-waste tip}
+\EndFor
+\State \Return $\{H_c\}, \{r_c\}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Privacy and Deployment}
+The framework needs only interaction metadata and turn text that the assistant already processes. Detection can run in the client or within the provider's existing processing boundary, and aggregate reporting can use pseudonymous keys. Recommendations are optional and never block the user's request.
