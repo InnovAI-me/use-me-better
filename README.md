@@ -1,6 +1,6 @@
 # Use Me Better
 
-**Behavioral Analytics and Adaptive Optimization for Performance, Reliability, and Cost Efficiency in AI Assistant Usage**
+**Usage Analytics and Adaptive Optimization for Performance, Reliability, and Cost Efficiency in AI Assistants**
 
 AI assistants answer *what* users ask, not *how* they ask. This repository detects twelve inefficient usage patterns in real AI-assistant conversations, estimates the wasted tokens and cost with an **Inefficiency Index**, and chooses one targeted recommendation per session.
 

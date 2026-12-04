@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Use Me Better: Behavioral Analytics and Adaptive Optimization for Performance, Reliability, and Cost Efficiency in AI Assistant Usage"
+title: "Use Me Better: Usage Analytics and Adaptive Optimization for Performance, Reliability, and Cost Efficiency in AI Assistants"
 authors:
   - family-names: Mari
     given-names: Manivannan
@@ -11,7 +11,7 @@ license: MIT
 repository-code: "https://github.com/InnovAI-me/use-me-better"
 keywords:
   - AI assistants
-  - behavioral analytics
+  - usage analytics
   - human-AI interaction
   - LLM cost efficiency
   - reliability
